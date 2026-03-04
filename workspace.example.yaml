@@ -1,0 +1,27 @@
+services:
+  gateway:
+    latency_ms: 10
+    timeout_ms: 500
+    type: "stateless"
+  
+  order_service:
+    latency_ms: 50
+    timeout_ms: 1000
+    type: "business_logic"
+
+  payment_gw:
+    latency_ms: 200 # Внешнее API, может тормозить
+    timeout_ms: 3000
+
+relations:
+  - from: gateway
+    to: order_service
+    mode: "sync"        # Ждем ответа (RPC/HTTP)
+  
+  - from: order_service
+    to: payment_gw
+    mode: "sync"
+
+  - from: order_service
+    to: notification_service
+    mode: "async"       # Бросили в очередь и забыли
